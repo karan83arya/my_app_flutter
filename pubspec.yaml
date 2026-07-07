@@ -18,8 +18,8 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # of the product and file versions while build-number is used as the build suffix.
 version: 1.0.0+1
 
-environment:
-  sdk: ^3.11.1
+environment: 
+  sdk: ">=3.3.0 <4.0.0"
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -34,15 +34,25 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
-  fl_chart: ^1.2.0
   flutter_svg: ^2.0.10
   image_picker: ^1.0.7
   http: ^1.6.0
   graphql_flutter: ^5.1.2
-  intl: ^0.20.2
+  intl: ^0.20.3
   cached_network_image: ^3.3.1
   url_launcher: ^6.2.5
+  carousel_slider: ^5.0.0
+  smooth_page_indicator: ^2.0.1
+  webview_flutter: ^4.7.0
+  flutter_inappwebview: ^6.0.0
+  syncfusion_flutter_pdfviewer: ^34.1.29
+  device_info_plus: ^13.1.0
+  flutter_launcher_icons: ^0.14.4
+  shared_preferences: ^2.2.3
+  fl_chart: ^1.2.0
+  flutter_secure_storage: ^10.3.1
 
+  http_parser: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -76,6 +86,19 @@ flutter:
     - assets/images/4.png
     - assets/images/logoM.png
     - assets/images/5.png
+    - assets/images/support_bg.png
+    - assets/images/enquiries.png
+    - assets/images/users.png
+    - assets/images/class.png
+    - assets/images/teachers.png
+    - assets/images/img.png
+    - assets/images/lib2.png
+    - assets/images/cake.png
+    - assets/images/fee1.png
+    - assets/images/cardbg.png
+    - assets/images/fee2.png
+    - assets/images/admitcard.png
+    - assets/images/analytics.png
 
     - assets/icons/admissionenquiry.svg
     - assets/icons/schoolmanagement.svg
@@ -98,6 +121,12 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/logo.png"
+  min_sdk_android: 21
 
   # To add assets to your application, add an assets section, like this:
   # assets:
@@ -129,4 +158,3 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
-  

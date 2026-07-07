@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Page Not Found</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --navy:   #080d1a;
+      --surface:#0f1729;
+      --blue:   #2563eb;
+      --teal:   #06b6d4;
+      --white:  #f1f5f9;
+      --muted:  #64748b;
+      --slate:  #94a3b8;
+      --glow:   rgba(37, 99, 235, 0.35);
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--navy);
+      color: var(--white);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+
+    /* ── Canvas background ── */
+    #canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── Grid overlay ── */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background-image:
+        linear-gradient(rgba(37,99,235,.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37,99,235,.05) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+
+    /* ── Layout ── */
+    .stage {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    /* ── Glow circle behind 404 ── */
+    .glow-ring {
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(37,99,235,.18) 0%, transparent 70%);
+      animation: pulse-glow 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { transform: scale(1);   opacity: .7; }
+      50%       { transform: scale(1.1); opacity: 1; }
+    }
+
+    /* ── 404 ── */
+    .num {
+      font-size: clamp(110px, 18vw, 220px);
+      font-weight: 900;
+      letter-spacing: -4px;
+      line-height: 1;
+      position: relative;
+      /* Chrome-style gradient text */
+      background: linear-gradient(135deg, #ffffff 30%, #06b6d4 70%, #2563eb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: glitch 6s infinite;
+      user-select: none;
+    }
+    /* pseudo layers for glitch */
+    .num::before,
+    .num::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      background: linear-gradient(135deg, #ffffff 30%, #06b6d4 70%, #2563eb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .num::before {
+      clip-path: polygon(0 30%, 100% 30%, 100% 50%, 0 50%);
+      transform: translateX(-4px);
+      animation: glitch-top 6s infinite;
+      opacity: .7;
+    }
+    .num::after {
+      clip-path: polygon(0 60%, 100% 60%, 100% 75%, 0 75%);
+      transform: translateX(4px);
+      animation: glitch-bot 6s infinite;
+      opacity: .6;
+    }
+    @keyframes glitch {
+      0%,94%,100% { transform: none; }
+      95%          { transform: skewX(-1deg) translateX(3px); }
+      97%          { transform: skewX(1deg) translateX(-3px); }
+    }
+    @keyframes glitch-top {
+      0%,94%,100% { transform: translateX(-4px);  opacity: 0; }
+      95%          { transform: translateX(6px);   opacity: .7; }
+      97%          { transform: translateX(-6px);  opacity: .7; }
+    }
+    @keyframes glitch-bot {
+      0%,94%,100% { transform: translateX(4px);   opacity: 0; }
+      95%          { transform: translateX(-6px);  opacity: .6; }
+      97%          { transform: translateX(6px);   opacity: .6; }
+    }
+
+    /* ── Scan line ── */
+    .scan {
+      position: absolute;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, rgba(6,182,212,.6), transparent);
+      top: 0;
+      animation: scan-move 3s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes scan-move {
+      0%   { top: 0%;   opacity: 1; }
+      90%  { top: 100%; opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    /* ── Status badge ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(37,99,235,.12);
+      border: 1px solid rgba(37,99,235,.3);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fade-up .6s ease forwards .2s;
+    }
+    .badge-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+      animation: blink 1.4s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%,100% { opacity: 1; } 50% { opacity: .2; }
+    }
+
+    /* ── Typography ── */
+    .headline {
+      font-size: clamp(22px, 3.5vw, 38px);
+      font-weight: 700;
+      color: var(--white);
+      margin-top: 16px;
+      opacity: 0;
+      animation: fade-up .6s ease forwards .5s;
+    }
+    .sub {
+      font-size: clamp(14px, 1.8vw, 17px);
+      color: var(--slate);
+      max-width: 480px;
+      line-height: 1.7;
+      margin-top: 14px;
+      opacity: 0;
+      animation: fade-up .6s ease forwards .7s;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      width: 60px; height: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--teal));
+      border-radius: 2px;
+      margin: 24px auto;
+      opacity: 0;
+      animation: fade-up .6s ease forwards .85s;
+    }
+
+    /* ── Buttons ── */
+    .actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 8px;
+      opacity: 0;
+      animation: fade-up .6s ease forwards 1s;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 28px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+      border: none;
+    }
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 0 0 rgba(37,99,235,0);
+    }
+    .btn-primary:hover {
+      background: #1d4ed8;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(37,99,235,.45);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--slate);
+      border: 1px solid rgba(100,116,139,.35);
+    }
+    .btn-ghost:hover {
+      background: rgba(255,255,255,.05);
+      color: var(--white);
+      transform: translateY(-2px);
+      border-color: rgba(148,163,184,.5);
+    }
+    svg.icon { width: 16px; height: 16px; flex-shrink: 0; fill: currentColor; }
+
+    /* ── Footer status strip ── */
+    .status-strip {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 28px;
+      background: rgba(8,13,26,.8);
+      border-top: 1px solid rgba(37,99,235,.15);
+      font-size: 11px;
+      font-family: 'Courier New', monospace;
+      color: var(--muted);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      animation: fade-up .5s ease forwards 1.3s;
+    }
+    .status-strip .live {
+      display: flex; align-items: center; gap: 6px; color: #22c55e;
+    }
+    .live-dot {
+      width: 6px; height: 6px;
+      background: #22c55e; border-radius: 50%;
+      animation: blink 1.4s ease-in-out infinite;
+    }
+
+    /* ── Floating orb corner decorations ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .orb-1 {
+      width: 380px; height: 380px;
+      top: -100px; right: -80px;
+      background: rgba(37,99,235,.15);
+      animation: orb-drift 10s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 280px; height: 280px;
+      bottom: 60px; left: -60px;
+      background: rgba(6,182,212,.1);
+      animation: orb-drift 14s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes orb-drift {
+      from { transform: translate(0,0); }
+      to   { transform: translate(30px, 30px); }
+    }
+
+    /* ── Shared fade-up ── */
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Num wrapper (for scan line containment) ── */
+    .num-wrap {
+      position: relative;
+      overflow: hidden;
+      line-height: 1;
+      opacity: 0;
+      animation: fade-up .6s ease forwards .3s;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 480px) {
+      .status-strip { display: none; }
+      .glow-ring { width: 320px; height: 320px; }
+      .actions { flex-direction: column; align-items: center; }
+      .btn { width: 220px; justify-content: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="canvas"></canvas>
+  <div class="grid-overlay"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="stage">
+
+    <div class="glow-ring"></div>
+
+    <span class="badge">
+      <span class="badge-dot"></span>
+      Error 404
+    </span>
+
+    <div class="num-wrap">
+      <div class="num" data-text="404">404</div>
+      <div class="scan"></div>
+    </div>
+
+    <h1 class="headline">Page Not Found</h1>
+
+    <p class="sub">
+      The resource you're looking for has been moved, deleted,
+      or never existed. Double-check the URL or return to safety.
+    </p>
+
+    <div class="divider"></div>
+
+    <div class="actions">
+      <a href="/" class="btn btn-primary">
+        <svg class="icon" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7A1 1 0 003 11h1v6a1 1 0 001 1h4a1 1 0 001-1v-3h2v3a1 1 0 001 1h4a1 1 0 001-1v-6h1a1 1 0 00.707-1.707l-7-7z"/></svg>
+        Go to Homepage
+      </a>
+      <button onclick="history.back()" class="btn btn-ghost">
+        <svg class="icon" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l2.293 2.293a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
+        Go Back
+      </button>
+    </div>
+
+  </div>
+
+  <div class="status-strip">
+    <span>HTTP_STATUS: <span style="color:#ef4444;">404 NOT_FOUND</span></span>
+    <span class="live"><span class="live-dot"></span>All systems operational</span>
+    <span id="ts"></span>
+  </div>
+
+  <script>
+    /* ── Timestamp ── */
+    const ts = document.getElementById('ts');
+    function tick() { ts.textContent = new Date().toUTCString().replace('GMT','UTC'); }
+    tick(); setInterval(tick, 1000);
+
+    /* ── Particle network canvas ── */
+    const canvas = document.getElementById('canvas');
+    const ctx    = canvas.getContext('2d');
+    let W, H, particles = [];
+
+    const PARTICLE_COUNT = 70;
+    const MAX_DIST = 160;
+    const SPEED    = 0.4;
+
+    function resize() {
+      W = canvas.width  = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', () => { resize(); init(); });
+
+    class Particle {
+      constructor() { this.reset(true); }
+      reset(fresh) {
+        this.x  = Math.random() * W;
+        this.y  = fresh ? Math.random() * H : -10;
+        this.vx = (Math.random() - .5) * SPEED;
+        this.vy = (Math.random() - .5) * SPEED;
+        this.r  = Math.random() * 2 + 1;
+        this.a  = Math.random() * .6 + .2;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < -20 || this.x > W + 20 ||
+            this.y < -20 || this.y > H + 20) this.reset(false);
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(37,99,235,${this.a})`;
+        ctx.fill();
+      }
+    }
+
+    function init() {
+      particles = Array.from({ length: PARTICLE_COUNT }, () => new Particle());
+    }
+    init();
+
+    function drawLines() {
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const d  = Math.sqrt(dx * dx + dy * dy);
+          if (d < MAX_DIST) {
+            const alpha = (1 - d / MAX_DIST) * .25;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(6,182,212,${alpha})`;
+            ctx.lineWidth   = .8;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, W, H);
+      particles.forEach(p => { p.update(); p.draw(); });
+      drawLines();
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
